@@ -1,0 +1,7 @@
+# ignore all hidden (except .gitignore and .git/*)
+**/.*
+!.gitignore
+!.git/
+!.git/*
+
+**/__pycache__
