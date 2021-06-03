@@ -7,10 +7,20 @@ Dependency Injection should help clean up code, reduce coupling, increase cohesi
 
 Best usage of injectables are logic classes, which do not hold any state. It is so to speak non-static static code you can mock away in unittests to not keep dependencies.
 
-So lets look at a simple example of a restrictive filesystem access detection, with dependencies in the form of injectables. The filesystem acts as follows:
-- private file = owner only access
-- protected file = registered users access
-- public file = everyone access
+Instead of including static code:
+
+```python
+canUserAccessFile = FileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
+```
+
+this framework allows for non-static code usage:
+
+```python
+pFileSystemAccessDetector = minidi.get(FileSystemAccessDetector)
+canUserAccessFile = pFileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
+```
+
+The non-static code looks very static like, if we would replace all self-accesses with static calls.
 
 ```python
 class FileSystemAccessDetector(minidi.Injectable):
@@ -19,21 +29,21 @@ class FileSystemAccessDetector(minidi.Injectable):
 	pFileSystem: FileSystem
 	
 	def canUserAccessFile(self, userId: int, file: str) -> bool:
-		if pFileSystem.isPublicFile(file):
+		if self.pFileSystem.isPublicFile(file):
 			return True
 
-		sharedUserIds = pFileShareRegister.getSharedUserIds(userId)
-		if pFileSystem.isProtectedFile(file) and (userId in sharedUserIds):
+		sharedUserIds = self.pFileShareRegister.getSharedUserIds(userId)
+		if self.pFileSystem.isProtectedFile(file) and (userId in sharedUserIds):
 			return True
 		
-		ownerUserId = pFileSystem.getOwnerUserId(file)
-		if pFileSystem.isPrivateFile(file) and (ownerUserId == userId):
+		ownerUserId = self.pFileSystem.getOwnerUserId(file)
+		if self.pFileSystem.isPrivateFile(file) and (ownerUserId == userId):
 			return True
 		
 		return False
 ```
 
-If you want to test this code, you do not need an actual user and/or filesystem setup to run the actual code, we can now pretend we run the code on the filesystem to keep coverage of our own class as high as possible.
+But this implementation opens up the code to be tested without the need of a real FileShareRegister or FileSystem, and therefor real file.
 
 ```python
 class TestFileSystemAccessDetector(unittest.TestCase):
@@ -61,4 +71,4 @@ class TestFileSystemAccessDetector(unittest.TestCase):
 		pFileSystem.isPrivateFile.assert_not_called()
 ```
 
-And there, we don't need to run the real file system or a real share register anymore to test the functionality of the new class.
+And boom, easy maintainable code with less dependencies.
