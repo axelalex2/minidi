@@ -61,6 +61,9 @@ class TestFileSystemAccessDetector(unittest.TestCase):
 		pFileSystem.isPrivateFile = unittest.mock.Mock(return_value=False)
 
 		pFileSystemAccessDetector = FileSystemAccessDetector()
+		# the dependencies get injected from the outside right here, and for the test, the dependencies got mocked
+		pFileSystemAccessDetector.pFileShareRegister = pFileShareRegister
+		pFileSystemAccessDetector.pFileSystem = pFileSystem
 		self.assertTrue(pFileSystemAccessDetector.canUserAccessFile(1, 'some/path/to/file.txt')
 
 		pFileShareRegister.getSharedUserIds.assert_called_once_with(1)
