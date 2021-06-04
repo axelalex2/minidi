@@ -6,7 +6,7 @@ class Injectable:
 	so minidi can detect those classes correctly.
 
 	Three very basic rule an Injectable has to follow:
-	1. it must not include any data holding members,
+	1. it must not include any data holding members or constants,
 	2. it must have a default constructor,
 	3. if you want to use other Injectables, they have to be type-defined like
 	
@@ -20,8 +20,20 @@ class Injectable:
 	so they can be exchanged at any time if needed.
 	"""
 	pass
+# class Injectable
+
 
 _injectableInstances = {}
+
+
+def _fillDependencies(injectableInstance: Injectable) -> Injectable:
+	annotations = injectableInstance.__annotations__.items()
+	for subInjectableName, subInjectableType in annotations:
+		exec(f'injectableInstance.{subInjectableName} = get(subInjectableType)')
+	
+	return injectableInstance
+# def _fillDependencies(injectableInstance: Injectable) -> Injectable
+
 
 def get(cls) -> Injectable:
 	"""Get the specified instance of an Injectable class.
@@ -34,14 +46,19 @@ def get(cls) -> Injectable:
 		raise ValueError(f"Argument passed '{cls}' has to be a sub class of Injectable!")
 	
 	clsName = f'{cls.__module__}.{cls.__qualname__}'
+
 	if clsName not in _injectableInstances:
 		injectableInstance = cls()
 		_injectableInstances[clsName] = injectableInstance
 
+		print(cls.__name__, vars(cls))
+
 		if hasattr(injectableInstance, '__annotations__'):
-			annotations = injectableInstance.__annotations__.items()
-			for subInjectableName, subInjectableType in annotations:
-				exec(f'injectableInstance.{subInjectableName} = get(subInjectableType)')
+			try:
+				injectableInstance = _fillDependencies(injectableInstance)
+			except ValueError:
+				del _injectableInstances[clsName]
+				raise ValueError(f"Members of argument passed '{cls}' have to be of type Injectable!")
 		# if hasattr(injectableInstance, '__annotations__')
 	# if clsName not in _injectableInstances
 
