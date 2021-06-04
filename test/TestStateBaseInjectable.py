@@ -1,5 +1,5 @@
 # pylib
-from test.TestComplex import AnotherBaseInjectable
+# pylib
 import unittest
 
 # local

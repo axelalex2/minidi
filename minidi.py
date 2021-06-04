@@ -5,8 +5,8 @@ class Injectable:
 	This class is simply an interface other classes should derive from,
 	so minidi can detect those classes correctly.
 
-	Three very basic rule an Injectable has to follow:
-	1. it must not include any data holding members or constants,
+	Three very basic rules an Injectable has to follow:
+	1. it must be a stateless class, so it should NOT hold any data or constants,
 	2. it must have a default constructor,
 	3. if you want to use other Injectables, they have to be type-defined like
 	
@@ -48,10 +48,12 @@ def get(cls) -> Injectable:
 	clsName = f'{cls.__module__}.{cls.__qualname__}'
 
 	if clsName not in _injectableInstances:
-		injectableInstance = cls()
+		try:
+			injectableInstance = cls()
+		except:
+			raise ValueError(f"Injectable '{cls}' does not have a default constructor!")
+		
 		_injectableInstances[clsName] = injectableInstance
-
-		print(cls.__name__, vars(cls))
 
 		if hasattr(injectableInstance, '__annotations__'):
 			try:

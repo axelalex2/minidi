@@ -9,7 +9,7 @@ class SimpleInjectable(minidi.Injectable):
 		return 'Hello, World!'
 # class SimpleInjectable(minidi.Injectable)
 
-class TestSimple(unittest.TestCase):
+class TestSimpleInjectable(unittest.TestCase):
 	def test(self):
 		pSimpleInjectable = minidi.get(SimpleInjectable)
 		self.assertIsInstance(pSimpleInjectable, SimpleInjectable)
@@ -18,4 +18,4 @@ class TestSimple(unittest.TestCase):
 		pSameInstance = minidi.get(SimpleInjectable)
 		self.assertEqual(pSameInstance, pSimpleInjectable)
 	# def test(self)
-# class TestSimple(unittest.TestCase)
+# class TestSimpleInjectable(unittest.TestCase)

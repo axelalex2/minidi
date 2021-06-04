@@ -26,7 +26,7 @@ class SuperInjectable(minidi.Injectable):
 	# def executeSuperFunction(self) -> list
 # class BaseInjectable(minidi.Injectable)
 
-class TestComplex(unittest.TestCase):
+class TestComplexInjectable(unittest.TestCase):
 	def test(self):
 		pSuperInjectable = minidi.get(SuperInjectable)
 		self.assertIsInstance(pSuperInjectable, SuperInjectable)
@@ -41,4 +41,4 @@ class TestComplex(unittest.TestCase):
 		self.assertIsInstance(pAnotherBaseInjectable, AnotherBaseInjectable)
 		self.assertEqual(pAnotherBaseInjectable, pSuperInjectable.pAnotherBaseInjectable)
 	# def test(self)
-# class TestComplex(unittest.TestCase)
+# class TestComplexInjectable(unittest.TestCase)
