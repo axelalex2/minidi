@@ -27,6 +27,10 @@ class TestConstantInjectable(unittest.TestCase):
 		self.assertIsInstance(pTypelessConstantInjectable, TypelessConstantInjectable)
 		self.assertEqual(pTypelessConstantInjectable.getSomeConstant(), 'some constant')
 
+		def reassignConstant():
+			pTypelessConstantInjectable.SOME_CONSTANT = 'some new constant'
+		self.assertRaises(TypeError, reassignConstant)
+
 		pTypedConstantInjectable = TypedConstantInjectable()
 		self.assertEqual(pTypedConstantInjectable.getSomeConstant(), 'some constant')
 

@@ -5,22 +5,31 @@ Dependency Injection should help clean up code, reduce coupling, increase cohesi
 
 ## Usage
 
-Best usage of injectables are logic classes, which do not hold any state. It is so to speak non-static static code you can mock away in unittests to not keep dependencies.
-
-Instead of including static code:
-
 ```python
 canUserAccessFile = FileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
 ```
 
-this framework allows for non-static code usage:
+This static code is easy to access, but since the dependencies the FileSystemAccessDetector relies on are hard coded into it, we cannot test the class itself without testing all underlying dependencies with it.
+
+```python
+pFileSystemAccessDetector = FileSystemAccessDetector()
+pFileSystemAccessDetector.pFileShareRegister = pFileShareRegister # some instance used earlier already
+pFileSystemAccessDetector.pFileSystem = FileSystem()
+canUserAccessFile = pFileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
+```
+
+The non-static approach is already better, since we now have influence over the code we give the FileSystemAccessDetector to work with, essentially enabling dependency injection, but this would be tedious to write. Just imagine a logic class needing 6 different dependencies ... if only we could save time, somehow ...?
 
 ```python
 pFileSystemAccessDetector = minidi.get(FileSystemAccessDetector)
 canUserAccessFile = pFileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
 ```
 
-The non-static code looks very static like, if we would replace all self-accesses with static calls.
+And we are done. Simple, isn't it?
+Now how can we make this magic happen?
+1. FileSystemAccessDetector is derived from the empty Interface minidi.Injectable
+2. we annotate our dependencies, which have to be Injectable as well
+3. we code our logic functions as we would normally do
 
 ```python
 class FileSystemAccessDetector(minidi.Injectable):
@@ -29,28 +38,17 @@ class FileSystemAccessDetector(minidi.Injectable):
 	pFileSystem: FileSystem
 	
 	def canUserAccessFile(self, userId: int, file: str) -> bool:
-		if self.pFileSystem.isPublicFile(file):
-			return True
-
-		sharedUserIds = self.pFileShareRegister.getSharedUserIds(userId)
-		if self.pFileSystem.isProtectedFile(file) and (userId in sharedUserIds):
-			return True
-		
-		ownerUserId = self.pFileSystem.getOwnerUserId(file)
-		if self.pFileSystem.isPrivateFile(file) and (ownerUserId == userId):
-			return True
-		
-		return False
+		[...] # other dependencies available in self.pFileShareRegister and self.pFileSystem
 ```
 
-But this implementation opens up the code to be tested without the need of a real FileShareRegister or FileSystem, and therefor real file.
+This implementation opens up the code to be tested without the need of a real FileShareRegister or FileSystem, and therefor also a real file.
 
 ```python
 class TestFileSystemAccessDetector(unittest.TestCase):
-	def test_CanUserAccessFile_Protected(self):
+	def test_CanUserAccessFile(self):
 		# we don't want to initialize the dependencies over minidi.get,
-		# this would keep the problems the exact same as with static code
-		# instead we mock
+		# this would keep the problems the exact same as with static code;
+		# instead we mock to fake underlying functionality to only test what we want to test here
 		pFileShareRegister = FileShareRegister()
 		pFileShareRegister.getSharedUserIds = unittest.mock.Mock(return_value=[1,2,5,7])
 
@@ -61,17 +59,17 @@ class TestFileSystemAccessDetector(unittest.TestCase):
 		pFileSystem.isPrivateFile = unittest.mock.Mock(return_value=False)
 
 		pFileSystemAccessDetector = FileSystemAccessDetector()
-		# the dependencies get injected from the outside right here, and for the test, the dependencies got mocked
+		# the dependencies get injected from the outside right here
 		pFileSystemAccessDetector.pFileShareRegister = pFileShareRegister
 		pFileSystemAccessDetector.pFileSystem = pFileSystem
-		self.assertTrue(pFileSystemAccessDetector.canUserAccessFile(1, 'some/path/to/file.txt')
 
-		pFileShareRegister.getSharedUserIds.assert_called_once_with(1)
-
-		pFileSystem.getOwnerUserId.assert_not_called()
-		pFileSystem.isPublicFile.assert_called_once_with('some/path/to/file.txt')
-		pFileSystem.isProtectedFile.assert_called_once_with('some/path/to/file.txt')
-		pFileSystem.isPrivateFile.assert_not_called()
+		[...] # run test with assertions
 ```
 
-And boom, easy maintainable code with less dependencies.
+And boom, easy maintainable code with less hard coded dependencies.
+
+## Technical Information
+
+- you CANNOT give an Injectable any other member other than Injectables, they are designed to work stateless like global functions with the benefit of replaceability.
+- minidi.get can only fill the dependencies you have annotated in your class
+- minidi will hold all created Injectables indefinitely, until your program gets terminated; still better than static code, which will be allocated on the programs start

@@ -1,4 +1,7 @@
-class Injectable:
+from abc import ABC
+from typing import Type
+
+class Injectable(ABC):
 	"""Base class for every class to be injected
 
 	The framework minidi relies on objects to handle injections.
@@ -19,7 +22,13 @@ class Injectable:
 	You can think of Injectables as non-static Singletons,
 	so they can be exchanged at any time if needed.
 	"""
-	pass
+
+	def __setattr__(self, name: str, value):
+		if not isinstance(value, Injectable):
+			raise TypeError(f"Cannot add non-Injectable as member to an Injectable!")
+		
+		super().__setattr__(name, value)
+	# def __setattr__(self, name: str, value)
 # class Injectable
 
 
