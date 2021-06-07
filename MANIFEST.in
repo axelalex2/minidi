@@ -1,2 +1,2 @@
-prune tests
-include minidi/__init__.py
+recursive-exclude tests *
+include src/minidi/__init__.py
