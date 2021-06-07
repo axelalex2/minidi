@@ -5,3 +5,6 @@
 !.git/*
 
 **/__pycache__
+build/*
+dist/*
+minidi.egg-info/*
