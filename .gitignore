@@ -7,4 +7,4 @@
 **/__pycache__
 build/*
 dist/*
-minidi.egg-info/*
+**/minidi.egg-info
