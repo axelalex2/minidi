@@ -1,5 +1,5 @@
 from abc import ABC
-from typing import Type
+from unittest import mock
 
 class Injectable(ABC):
 	"""Base class for every class to be injected
@@ -24,8 +24,8 @@ class Injectable(ABC):
 	"""
 
 	def __setattr__(self, name: str, value):
-		if not isinstance(value, Injectable):
-			raise TypeError(f"Cannot add non-Injectable as member to an Injectable!")
+		if not isinstance(value, (Injectable, mock.Base)):
+			raise TypeError(f"Cannot add non-Injectable or mock as member to an Injectable!")
 		
 		super().__setattr__(name, value)
 	# def __setattr__(self, name: str, value)
