@@ -29,6 +29,10 @@ class Injectable(ABC):
 		
 		super().__setattr__(name, value)
 	# def __setattr__(self, name: str, value)
+
+	def afterInit(self):
+		"""Execute code after the initialization of all dependencies."""
+		pass
 # class Injectable
 
 
@@ -71,6 +75,8 @@ def get(cls) -> Injectable:
 				del _injectableInstances[clsName]
 				raise ValueError(f"Members of argument passed '{cls}' have to be of type Injectable!")
 		# if hasattr(injectableInstance, '__annotations__')
+
+		injectableInstance.afterInit()
 	# if clsName not in _injectableInstances
 
 	return _injectableInstances[clsName]

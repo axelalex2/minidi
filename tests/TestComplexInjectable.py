@@ -24,7 +24,7 @@ class SuperInjectable(minidi.Injectable):
 			self.pAnotherBaseInjectable.executeAnotherBaseFunction()
 		]
 	# def executeSuperFunction(self) -> list
-# class BaseInjectable(minidi.Injectable)
+# class SuperInjectable(minidi.Injectable)
 
 class TestComplexInjectable(unittest.TestCase):
 	def test(self):
