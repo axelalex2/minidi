@@ -73,3 +73,4 @@ And boom, easy maintainable code with less hard coded dependencies.
 - you CANNOT give an Injectable any other member other than Injectables (except for non-annotated constants), they are designed to work stateless like global functions with the benefit of replaceability
 - minidi.get can only fill the dependencies you have annotated in your class
 - minidi will hold all created Injectables indefinitely, until your program gets terminated; still better than static code, which will be allocated on the programs start
+- minidi.set allows to use different implementations of classes depending on your runtime environment

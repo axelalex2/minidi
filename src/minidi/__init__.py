@@ -1,5 +1,7 @@
+# pylib
 from abc import ABC
 from unittest import mock
+
 
 class Injectable(ABC):
 	"""Base class for every class to be injected
@@ -39,13 +41,39 @@ class Injectable(ABC):
 _injectableInstances = {}
 
 
-def _fillDependencies(injectableInstance: Injectable) -> Injectable:
-	annotations = injectableInstance.__annotations__.items()
-	for subInjectableName, subInjectableType in annotations:
-		exec(f'injectableInstance.{subInjectableName} = get(subInjectableType)')
+def _buildInjectable(cls):
+	global _injectableInstances
+
+	try:
+		pInjectableInstance: Injectable = cls()
+	except:
+		raise ValueError(f"Injectable '{cls}' cannot be instantiated by default constructor!")
 	
-	return injectableInstance
-# def _fillDependencies(injectableInstance: Injectable) -> Injectable
+	clsName = _buildInjectableName(cls)
+	_injectableInstances[clsName] = pInjectableInstance
+
+	if hasattr(pInjectableInstance, '__annotations__'):
+		try:
+			_fillDependencies(pInjectableInstance)
+		except ValueError:
+			del _injectableInstances[clsName]
+			raise ValueError(f"Members of argument passed '{cls}' have to be of type Injectable!")
+	# if hasattr(pInjectableInstance, '__annotations__')
+
+	pInjectableInstance.afterInit()
+# def _buildInjectable(cls)
+
+
+def _buildInjectableName(cls) -> str:
+	return f'{cls.__module__}.{cls.__qualname__}'
+# def _buildInjectableName(cls) -> str
+
+
+def _fillDependencies(pInjectableInstance: Injectable):
+	annotations = pInjectableInstance.__annotations__.items()
+	for subInjectableName, subInjectableType in annotations:
+		exec(f'pInjectableInstance.{subInjectableName} = get(subInjectableType)')
+# def _fillDependencies(pInjectableInstance: Injectable)
 
 
 def get(cls) -> Injectable:
@@ -55,29 +83,32 @@ def get(cls) -> Injectable:
 	This function will return and eventually create the Injectable classes you requested.
 	All additional Injectable members will be also created through this function.
 	"""
+	global _injectableInstances
+
 	if not issubclass(cls, Injectable):
 		raise ValueError(f"Argument passed '{cls}' has to be a sub class of Injectable!")
 	
-	clsName = f'{cls.__module__}.{cls.__qualname__}'
-
+	clsName = _buildInjectableName(cls)
 	if clsName not in _injectableInstances:
-		try:
-			injectableInstance = cls()
-		except:
-			raise ValueError(f"Injectable '{cls}' does not have a default constructor!")
-		
-		_injectableInstances[clsName] = injectableInstance
-
-		if hasattr(injectableInstance, '__annotations__'):
-			try:
-				injectableInstance = _fillDependencies(injectableInstance)
-			except ValueError:
-				del _injectableInstances[clsName]
-				raise ValueError(f"Members of argument passed '{cls}' have to be of type Injectable!")
-		# if hasattr(injectableInstance, '__annotations__')
-
-		injectableInstance.afterInit()
-	# if clsName not in _injectableInstances
+		_buildInjectable(cls)
 
 	return _injectableInstances[clsName]
 # def get(cls) -> Injectable
+
+
+def set(cls, pInjectableInstance: Injectable):
+	"""Set the specified instance to the named class.
+
+	The heart of environment control.
+	This function can redirect Implementations from one class to another.
+	What exactly is initialized in pInjectableInstance is in the responsibility of the User.
+	Best usage is for control over a specific runtime environment (e.g. test vs live).
+	"""
+	global _injectableInstances
+
+	if not issubclass(type(pInjectableInstance), cls):
+		raise ValueError(f"Argument passed '{type(pInjectableInstance)}' has to be a sub class of '{cls}'!")
+
+	clsName = _buildInjectableName(cls)
+	_injectableInstances[clsName] = pInjectableInstance
+# def set(cls, pInjectableInstance: Injectable)
