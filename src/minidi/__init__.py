@@ -53,12 +53,7 @@ def _buildInjectable(cls):
 	_injectableInstances[clsName] = pInjectableInstance
 
 	if hasattr(pInjectableInstance, '__annotations__'):
-		try:
-			_fillDependencies(pInjectableInstance)
-		except ValueError:
-			del _injectableInstances[clsName]
-			raise ValueError(f"Members of argument passed '{cls}' have to be of type Injectable!")
-	# if hasattr(pInjectableInstance, '__annotations__')
+		_fillDependencies(pInjectableInstance)
 
 	pInjectableInstance.afterInit()
 # def _buildInjectable(cls)
@@ -71,8 +66,13 @@ def _buildInjectableName(cls) -> str:
 
 def _fillDependencies(pInjectableInstance: Injectable):
 	annotations = pInjectableInstance.__annotations__.items()
+
 	for subInjectableName, subInjectableType in annotations:
-		exec(f'pInjectableInstance.{subInjectableName} = get(subInjectableType)')
+		try:
+			exec(f'pInjectableInstance.{subInjectableName} = get(subInjectableType)')
+		except ValueError:
+			raise ValueError(f"Member {subInjectableType} of class {type(pInjectableInstance)} has to be of type Injectable!")
+	# for subInjectableName, subInjectableType in annotations
 # def _fillDependencies(pInjectableInstance: Injectable)
 
 
