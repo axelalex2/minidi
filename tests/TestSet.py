@@ -11,11 +11,11 @@ class Invalid(minidi.Injectable):
 	def execute(self) -> str:
 		return 'invalid'
 
-class EnvLive(InjectableInterface):
+class EnvLive(Interface):
 	def execute(self) -> str:
 		return 'live'
 
-class EnvTest(InjectableInterface):
+class EnvTest(Interface):
 	def execute(self) -> str:
 		return 'test'
 
@@ -33,7 +33,7 @@ class TestSet(unittest.TestCase):
 
 		interface: Interface = minidi.get(Interface)
 		self.assertEqual(interface.execute(), 'live')
-		self.assertIs(interface, EnvLive)
+		self.assertIs(interface, live)
 
 	def test_test(self):
 		test = minidi.get(EnvTest)
@@ -41,5 +41,5 @@ class TestSet(unittest.TestCase):
 
 		interface: Interface = minidi.get(Interface)
 		self.assertEqual(interface.execute(), 'test')
-		self.assertIs(interface, EnvTest)
+		self.assertIs(interface, test)
 # class TestSet(unittest.TestCase)

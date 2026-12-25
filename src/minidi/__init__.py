@@ -42,10 +42,11 @@ def _build_injectable(cls):
 	except:
 		raise ValueError(f"Injectable '{cls}' cannot be instantiated by default constructor!")
 	
-	cls_id = _build_injectable_id(cls)
-	__INSTANCES[cls_id] = instance
 	_set_members(instance, cls.__annotations__)
 	instance.after_init()
+	
+	cls_id = _build_injectable_id(cls)
+	__INSTANCES[cls_id] = instance
 # def _build_injectable
 
 def _build_injectable_id(cls) -> str:
