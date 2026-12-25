@@ -1,44 +1,34 @@
-# pylib
+import minidi
 import unittest
 
-# local
-import minidi
-
-class BaseInjectable(minidi.Injectable):
-	def executeBaseFunction(self) -> str:
+class Base(minidi.Injectable):
+	def base_func(self) -> str:
 		return 'Hello, World!'
-# class BaseInjectable(minidi.Injectable)
 
-class AnotherBaseInjectable(minidi.Injectable):
-	def executeAnotherBaseFunction(self) -> str:
+class Another(minidi.Injectable):
+	def another_func(self) -> str:
 		return 'How are you doing?'
-# class AnotherBaseInjectable(minidi.Injectable)
 
-class SuperInjectable(minidi.Injectable):
-	pBaseInjectable: BaseInjectable
-	pAnotherBaseInjectable: AnotherBaseInjectable
-
-	def executeSuperFunction(self) -> list:
+class Super(minidi.Injectable):
+	_base: Base
+	_another: Another
+	def super_func(self) -> list:
 		return [
-			self.pBaseInjectable.executeBaseFunction(),
-			self.pAnotherBaseInjectable.executeAnotherBaseFunction()
+			self._base.base_func(),
+			self._another.another_func()
 		]
-	# def executeSuperFunction(self) -> list
-# class SuperInjectable(minidi.Injectable)
 
 class TestComplexInjectable(unittest.TestCase):
 	def test(self):
-		pSuperInjectable = minidi.get(SuperInjectable)
-		self.assertIsInstance(pSuperInjectable, SuperInjectable)
-		expectedList = ['Hello, World!', 'How are you doing?']
-		self.assertListEqual(pSuperInjectable.executeSuperFunction(), expectedList)
+		super = minidi.get(Super)
+		self.assertIsInstance(super, Super)
+		self.assertListEqual(super.super_func(), ['Hello, World!', 'How are you doing?'])
 
-		pBaseInjectable = minidi.get(BaseInjectable)
-		self.assertIsInstance(pBaseInjectable, BaseInjectable)
-		self.assertEqual(pBaseInjectable, pSuperInjectable.pBaseInjectable)
+		base = minidi.get(Base)
+		self.assertIsInstance(base, Base)
+		self.assertIs(base, super._base)
 
-		pAnotherBaseInjectable = minidi.get(AnotherBaseInjectable)
-		self.assertIsInstance(pAnotherBaseInjectable, AnotherBaseInjectable)
-		self.assertEqual(pAnotherBaseInjectable, pSuperInjectable.pAnotherBaseInjectable)
-	# def test(self)
-# class TestComplexInjectable(unittest.TestCase)
+		another = minidi.get(Another)
+		self.assertIsInstance(another, Another)
+		self.assertIs(another, super._another)
+# class TestComplexInjectable

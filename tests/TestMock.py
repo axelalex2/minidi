@@ -1,43 +1,35 @@
-# pylib
+import minidi
 import unittest
 from unittest import mock
 
-# local
-import minidi
-
-class BaseInjectable(minidi.Injectable):
-	def executeBaseFunction(self) -> str:
+class Base(minidi.Injectable):
+	def func(self) -> str:
 		return 'Complicated stuff ...'
-# class BaseInjectable(minidi.Injectable)
 
-class AnotherBaseInjectable(minidi.Injectable):
-	def executeAnotherBaseFunction(self) -> str:
+class Another(minidi.Injectable):
+	def func(self) -> str:
 		return 'More complicated stuff ...'
-# class AnotherBaseInjectable(minidi.Injectable)
 
-class SuperInjectable(minidi.Injectable):
-	pBaseInjectable: BaseInjectable
-	pAnotherBaseInjectable: AnotherBaseInjectable
-
-	def executeSuperFunction(self) -> list:
+class Super(minidi.Injectable):
+	_base: Base
+	_another: Another
+	def func(self) -> list:
 		return [
-			self.pBaseInjectable.executeBaseFunction(),
-			self.pAnotherBaseInjectable.executeAnotherBaseFunction()
+			self._base.func(),
+			self._another.func()
 		]
-	# def executeSuperFunction(self) -> list
-# class BaseInjectable(minidi.Injectable)
+# class SuperInjectable
 
-class TestComplexInjectable(unittest.TestCase):
+class TestMock(unittest.TestCase):
 	def test(self):
-		pBaseInjectable = BaseInjectable()
-		pBaseInjectable.executeBaseFunction = mock.Mock(return_value='Hello, World!')
-		pAnotherBaseInjectable = AnotherBaseInjectable()
-		pAnotherBaseInjectable.executeAnotherBaseFunction = mock.Mock(return_value='How are you doing?')
-		pSuperInjectable = SuperInjectable()
-		pSuperInjectable.pBaseInjectable = pBaseInjectable
-		pSuperInjectable.pAnotherBaseInjectable = pAnotherBaseInjectable
-		
-		expectedList = ['Hello, World!', 'How are you doing?']
-		self.assertListEqual(pSuperInjectable.executeSuperFunction(), expectedList)
-	# def test(self)
-# class TestComplexInjectable(unittest.TestCase)
+		base = Base()
+		base.func = mock.Mock(return_value='Hello, World!')
+
+		another = Another()
+		another.func = mock.Mock(return_value='How are you doing?')
+
+		super = Super()
+		super._base = base
+		super._another = another
+		self.assertListEqual(super.func(), ['Hello, World!', 'How are you doing?'])
+# class TestMock

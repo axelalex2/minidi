@@ -1,39 +1,30 @@
-# pylib
+import minidi
 import unittest
 
-# local
-import minidi
-
-class TypelessConstantInjectable(minidi.Injectable):
-	SOME_CONSTANT = 'some constant'
-
-	def getSomeConstant(self) -> str:
+class Typed(minidi.Injectable):
+	SOME_CONSTANT: str = 'typed constant'
+	def get_const(self) -> str:
 		return self.SOME_CONSTANT
-# class TypelessConstantInjectable(minidi.Injectable)
 
-class TypedConstantInjectable(minidi.Injectable):
-	SOME_CONSTANT: str = 'some constant'
-
-	def getSomeConstant(self) -> str:
+class Typeless(minidi.Injectable):
+	SOME_CONSTANT = 'typeless constant'
+	def get_const(self) -> str:
 		return self.SOME_CONSTANT
-# class TypedConstantInjectable(minidi.Injectable)
 
 class TestConstantInjectable(unittest.TestCase):
 	def test(self):
-		pTypelessConstantInjectable = TypelessConstantInjectable()
-		self.assertEqual(pTypelessConstantInjectable.getSomeConstant(), 'some constant')
+		typeless = Typeless()
+		self.assertEqual(typeless.get_const(), 'typeless constant')
 
-		pTypelessConstantInjectable = minidi.get(TypelessConstantInjectable)
-		self.assertIsInstance(pTypelessConstantInjectable, TypelessConstantInjectable)
-		self.assertEqual(pTypelessConstantInjectable.getSomeConstant(), 'some constant')
+		typeless = minidi.get(Typeless)
+		self.assertIsInstance(typeless, Typeless)
+		self.assertEqual(typeless.get_const(), 'typeless constant')
 
-		def reassignConstant():
-			pTypelessConstantInjectable.SOME_CONSTANT = 'some new constant'
-		self.assertRaises(TypeError, reassignConstant)
+		def try_reassign():
+			typeless.SOME_CONSTANT = 'some new constant'
+		self.assertRaises(TypeError, try_reassign)
 
-		pTypedConstantInjectable = TypedConstantInjectable()
-		self.assertEqual(pTypedConstantInjectable.getSomeConstant(), 'some constant')
-
-		self.assertRaises(ValueError, minidi.get, TypedConstantInjectable)
-	# def test(self)
-# class TestConstantInjectable(unittest.TestCase)
+		typed = Typed()
+		self.assertEqual(typed.get_const(), 'typed constant')
+		self.assertRaises(ValueError, minidi.get, Typed)
+# class TestConstantInjectable

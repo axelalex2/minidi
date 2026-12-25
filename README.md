@@ -5,72 +5,75 @@ Dependency Injection should help clean up code, reduce coupling, increase cohesi
 
 ## Usage
 
-```python
-canUserAccessFile = FileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
-```
-
-This static code is easy to access, but since the dependencies the FileSystemAccessDetector relies on are hard coded into it, we cannot test the class itself without testing all underlying dependencies with it.
+Normally, you would see code like this:
 
 ```python
-pFileSystemAccessDetector = FileSystemAccessDetector()
-pFileSystemAccessDetector.pFileShareRegister = pFileShareRegister # some instance used earlier already
-pFileSystemAccessDetector.pFileSystem = FileSystem()
-canUserAccessFile = pFileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
+can_access = FileSystemAccessManager.can_user_access_file(user_id=1, file='some/path/to/file.txt')
 ```
 
-The non-static approach is already better, since we now have influence over the code we give the FileSystemAccessDetector to work with, essentially enabling dependency injection, but this would be tedious to write. Just imagine a logic class needing 6 different dependencies ... if only we could save time, somehow ...?
+This static function call is easy to access, but since the dependencies of `FileSystemAccessManager` are hard coded into it, we cannot test the class in isolation.
 
 ```python
-pFileSystemAccessDetector = minidi.get(FileSystemAccessDetector)
-canUserAccessFile = pFileSystemAccessDetector.canUserAccessFile(userId=1, file='some/path/to/file.txt')
+manager = FileSystemAccessManager()
+manager._share_register = share_register # some instances used earlier already
+manager._file_system = FileSystem()
+can_access = manager.can_user_access_file(user_id=1, file='some/path/to/file.txt')
 ```
 
-And we are done. Simple, isn't it?
+The non-static approach is already better, since we now have influence over the instances we give the `FileSystemAccessManager` to work with. This enables dependency injection and isolation testing, but this would be tedious to write. Just imagine a logic class needing 6 different dependencies. You can save time with:
+
+```python
+manager = minidi.get(FileSystemAccessManager)
+can_access = manager.can_user_access_file(user_id=1, file='some/path/to/file.txt')
+```
+
+And we are done.
+
 Now how can we make this magic happen?
-1. FileSystemAccessDetector is derived from the empty Interface minidi.Injectable
-2. we annotate our dependencies, which have to be Injectable as well
+1. `FileSystemAccessManager` is derived from the otherwise empty interface `minidi.Injectable`
+2. we annotate our dependencies, which have to derive from `minidi.Injectable` as well
 3. we code our logic functions as we would normally do
 
 ```python
-class FileSystemAccessDetector(minidi.Injectable):
-	# injectables, get initialized via minidi.get if you call minidi.get(FileSystemAccessDetector)
-	pFileShareRegister: FileShareRegister
-	pFileSystem: FileSystem
+class FileSystemAccessManager(minidi.Injectable):
+	# injectables, get initialized via minidi.get if you call minidi.get(FileSystemAccessManager)
+	_share_register: FileShareRegister
+	_file_system: FileSystem
 	
-	def canUserAccessFile(self, userId: int, file: str) -> bool:
-		[...] # other dependencies available in self.pFileShareRegister and self.pFileSystem
+	def can_user_access_file(self, user_id: int, file: str) -> bool:
+		[...] # dependencies available via self._share_register and self._file_system
 ```
 
-This implementation opens up the code to be tested without the need of a real FileShareRegister or FileSystem, and therefor also a real file.
+This implementation opens up the code to be tested without the need of a real `FileShareRegister` or `FileSystem` and makes testing much easier:
 
 ```python
-class TestFileSystemAccessDetector(unittest.TestCase):
-	def test_CanUserAccessFile(self):
+class TestFileSystemAccessManager(unittest.TestCase):
+	def test_can_user_access_file(self):
 		# we don't want to initialize the dependencies over minidi.get,
 		# this would keep the problems the exact same as with static code;
-		# instead we mock to fake underlying functionality to only test what we want to test here
-		pFileShareRegister = FileShareRegister()
-		pFileShareRegister.getSharedUserIds = unittest.mock.Mock(return_value=[1,2,5,7])
+		# instead we use Mocks to fake underlying functionality to only test what we want to test here
+		share_register = FileShareRegister()
+		share_register.get_shared_user_ids = unittest.mock.Mock(return_value=[1,2,5,7])
 
-		pFileSystem = FileSystem()
-		pFileSystem.getOwnerUserId = unittest.mock.Mock(return_value=3)
-		pFileSystem.isPublicFile = unittest.mock.Mock(return_value=False)
-		pFileSystem.isProtectedFile = unittest.mock.Mock(return_value=True)
-		pFileSystem.isPrivateFile = unittest.mock.Mock(return_value=False)
+		file_system = FileSystem()
+		file_system.get_owner_user_id = unittest.mock.Mock(return_value=3)
+		file_system.is_public_file = unittest.mock.Mock(return_value=False)
+		file_system.is_protected_file = unittest.mock.Mock(return_value=True)
+		file_system.is_private_file = unittest.mock.Mock(return_value=False)
 
-		pFileSystemAccessDetector = FileSystemAccessDetector()
-		# the dependencies get injected from the outside right here
-		pFileSystemAccessDetector.pFileShareRegister = pFileShareRegister
-		pFileSystemAccessDetector.pFileSystem = pFileSystem
+		manager = FileSystemAccessManager()
+		# manually injected dependencies right here
+		manager._share_register = share_register
+		manager._file_system = file_system
 
 		[...] # run test with assertions
 ```
 
-And boom, easy maintainable code with less hard coded dependencies.
+Now we have easy maintainable code with less hard coded dependencies.
 
 ## Technical Information
 
-- you CANNOT give an Injectable any other member other than Injectables (except for non-annotated constants), they are designed to work stateless like global functions with the benefit of replaceability
-- minidi.get can only fill the dependencies you have annotated in your class
-- minidi will hold all created Injectables indefinitely, until your program gets terminated; still better than static code, which will be allocated on the programs start
-- minidi.set allows to use different implementations of classes depending on your runtime environment
+- you CANNOT give an `Injectable` any other member other than `Injectable`s, except for non-annotated constants - they are designed to work stateless like global functions, but with the benefit of replaceability
+- `minidi.get()` can only fill the dependencies you have annotated in your class
+- `minidi` will hold all created Injectables indefinitely, until your program gets terminated - still better than static code, which will be allocated right at the start of the program
+- `minidi.set()` allows to use different implementations of classes, depending on your runtime environment - see `tests/TestSet.py` for an example

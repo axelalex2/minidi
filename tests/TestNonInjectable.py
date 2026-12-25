@@ -1,19 +1,14 @@
-# pylib
+import minidi
 import unittest
 
-# local
-import minidi
-
-class NonInjectable:
-	def executeFunction(self) -> str:
+class Simple:
+	def func(self) -> str:
 		return 'Hello, World!'
-# class NonInjectable
 
 class TestNonInjectable(unittest.TestCase):
 	def test(self):
-		pNonInjectable = NonInjectable()
-		self.assertEqual(pNonInjectable.executeFunction(), 'Hello, World!')
+		simple = Simple()
+		self.assertEqual(simple.func(), 'Hello, World!')
 
-		self.assertRaises(ValueError, minidi.get, NonInjectable)
-	# def test(self)
-# class TestNonInjectable(unittest.TestCase)
+		self.assertRaises(ValueError, minidi.get, Simple)
+# class TestNonInjectable

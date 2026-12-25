@@ -1,56 +1,45 @@
-# pylib
 from abc import abstractmethod
+import minidi
 import unittest
 
-# local
-import minidi
-
-class InjectableInterface(minidi.Injectable):
+class Interface(minidi.Injectable):
 	@abstractmethod
 	def execute(self) -> str:
 		pass
-# class InjectableInterface(minidi.Injectable)
 
-class InjectableInvalid(minidi.Injectable):
+class Invalid(minidi.Injectable):
 	def execute(self) -> str:
 		return 'invalid'
-# class InjectableInvalid(minidi.Injectable)
 
-class InjectableLive(InjectableInterface):
+class EnvLive(InjectableInterface):
 	def execute(self) -> str:
 		return 'live'
-# class InjectableLive(InjectableInterface)
 
-class InjectableTest(InjectableInterface):
+class EnvTest(InjectableInterface):
 	def execute(self) -> str:
 		return 'test'
-# class InjectableTest(InjectableInterface)
 
 class TestSet(unittest.TestCase):
 	def test_interface(self):
-		self.assertRaises(ValueError, minidi.get, InjectableInterface)
-	# def test_interface(self)
+		self.assertRaises(ValueError, minidi.get, Interface)
 
 	def test_invalid(self):
-		pInjectableInvalid = minidi.get(InjectableInvalid)
-		self.assertRaises(ValueError, minidi.set, InjectableInterface, pInjectableInvalid)
-	# def test_invalid(self)
+		invalid = minidi.get(Invalid)
+		self.assertRaises(ValueError, minidi.set, Interface, invalid)
 
 	def test_live(self):
-		pInjectableLive = minidi.get(InjectableLive)
-		minidi.set(InjectableInterface, pInjectableLive)
+		live = minidi.get(EnvLive)
+		minidi.set(Interface, live)
 
-		pInjectableInterface: InjectableInterface = minidi.get(InjectableInterface)
-		self.assertEqual(pInjectableInterface.execute(), 'live')
-		self.assertIs(pInjectableInterface, pInjectableLive)
-	# def test_live(self)
+		interface: Interface = minidi.get(Interface)
+		self.assertEqual(interface.execute(), 'live')
+		self.assertIs(interface, EnvLive)
 
 	def test_test(self):
-		pInjectableTest = minidi.get(InjectableTest)
-		minidi.set(InjectableInterface, pInjectableTest)
+		test = minidi.get(EnvTest)
+		minidi.set(Interface, test)
 
-		pInjectableInterface: InjectableInterface = minidi.get(InjectableInterface)
-		self.assertEqual(pInjectableInterface.execute(), 'test')
-		self.assertIs(pInjectableInterface, pInjectableTest)
-	# def test_test(self)
+		interface: Interface = minidi.get(Interface)
+		self.assertEqual(interface.execute(), 'test')
+		self.assertIs(interface, EnvTest)
 # class TestSet(unittest.TestCase)

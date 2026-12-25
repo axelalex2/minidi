@@ -1,30 +1,23 @@
-# pylib
+import minidi
 import unittest
 from unittest import mock
 
-# local
-import minidi
-
-class BaseInjectable(minidi.Injectable):
-	def executeBaseFunction(self) -> str:
+class Base(minidi.Injectable):
+	def base_func(self) -> str:
 		return 'Hello, World!'
-# class BaseInjectable(minidi.Injectable)
 
-class SuperInjectable(minidi.Injectable):
-	pBaseInjectable: BaseInjectable
-
-	def afterInit(self):
-		self.pBaseInjectable.executeBaseFunction()
-# class SuperInjectable(minidi.Injectable)
+class Super(minidi.Injectable):
+	_base: Base
+	def after_init(self):
+		self._base.base_func()
 
 class TestAfterInit(unittest.TestCase):
 	def test(self):
-		pBaseInjectable: BaseInjectable = minidi.get(BaseInjectable)
-		pBaseInjectable.executeBaseFunction = mock.Mock()
+		base: Base = minidi.get(Base)
+		base.base_func = mock.Mock()
 
-		pSuperInjectable: SuperInjectable = minidi.get(SuperInjectable)
-		self.assertIs(pSuperInjectable.pBaseInjectable, pBaseInjectable)
+		super: Super = minidi.get(Super)
+		self.assertIs(super._base, base)
 
-		pBaseInjectable.executeBaseFunction.assert_called_once()
-	# def test(self)
-# class TestAfterInit(unittest.TestCase)
+		base.base_func.assert_called_once()
+# class TestAfterInit

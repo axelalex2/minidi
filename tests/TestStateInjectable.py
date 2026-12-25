@@ -1,10 +1,7 @@
-# pylib
+import minidi
 import unittest
 
-# local
-import minidi
-
-class StateInjectable(minidi.Injectable):
+class State(minidi.Injectable):
 	_id: int = 42
 	_state: str = 'Hello, World!'
 
@@ -13,14 +10,12 @@ class StateInjectable(minidi.Injectable):
 	
 	def getState(self) -> str:
 		return self._state
-# class StateInjectable(minidi.Injectable)
 
 class TestStateInjectable(unittest.TestCase):
 	def test(self):
-		pStateInjectable = StateInjectable()
-		self.assertEqual(pStateInjectable.getId(), 42)
-		self.assertEqual(pStateInjectable.getState(), 'Hello, World!')
+		state = State()
+		self.assertEqual(state.getId(), 42)
+		self.assertEqual(state.getState(), 'Hello, World!')
 
-		self.assertRaises(ValueError, minidi.get, StateInjectable)
-	# def test(self)
-# class TestStateInjectable(unittest.TestCase)
+		self.assertRaises(ValueError, minidi.get, State)
+# class TestStateInjectable

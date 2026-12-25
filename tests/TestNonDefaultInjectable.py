@@ -1,30 +1,23 @@
-# pylib
+import minidi
 import unittest
 
-# local
-import minidi
-
-class BaseInjectable(minidi.Injectable):
-	def executeBaseFunction(self) -> str:
+class Base(minidi.Injectable):
+	def func(self) -> str:
 		return 'Hello, World!'
-# class BaseInjectable(minidi.Injectable)
 
-class NonDefaultInjectable(minidi.Injectable):
-	pBaseInjectable: BaseInjectable
+class NonDefault(minidi.Injectable):
+	_base: Base
+	def __init__(self, base: Base):
+		self._base = base
 
-	def __init__(self, pBaseInjectable: BaseInjectable):
-		self.pBaseInjectable = pBaseInjectable
-
-	def executeNonDefaultFunction(self) -> str:
-		return self.pBaseInjectable.executeBaseFunction()
-# class NonDefaultInjectable(minidi.Injectable)
+	def func(self) -> str:
+		return self._base.func()
 
 class TestNonDefaultInjectable(unittest.TestCase):
 	def test(self):
-		pBaseInjectable = BaseInjectable()
-		pNonDefaultInjectable = NonDefaultInjectable(pBaseInjectable)
-		self.assertEqual(pNonDefaultInjectable.executeNonDefaultFunction(), 'Hello, World!')
+		base = Base()
+		non_default = NonDefault(base)
+		self.assertEqual(non_default.func(), 'Hello, World!')
 
-		self.assertRaises(ValueError, minidi.get, NonDefaultInjectable)
-	# def test(self)
-# class TestNonDefaultInjectable(unittest.TestCase)
+		self.assertRaises(ValueError, minidi.get, NonDefault)
+# class TestNonDefaultInjectable
