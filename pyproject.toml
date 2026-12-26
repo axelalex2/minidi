@@ -1,6 +1,22 @@
 [build-system]
-requires = [
-    "setuptools>=42",
-    "wheel"
-]
+requires = ["setuptools>=42", "wheel"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "minidi"
+version = "1.2.0"
+description = "A minimalistic and easy to use Dependency Injection Framework."
+readme = "README.md"
+requires-python = ">=3.10"
+license-files = ["LICENSE"]
+authors = [
+    { name = "axelalex2", email = "axelalex2@gmx.de" }
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/axelalex2/minidi"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["tests*"]

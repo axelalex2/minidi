@@ -1,2 +1,0 @@
-recursive-exclude tests *
-include src/minidi/__init__.py
